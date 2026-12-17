@@ -1,0 +1,65 @@
+services:
+  nameserver:
+    build: ./nameserver
+    environment:
+      ZONE_FILE: /app/zones.txt
+    volumes:
+      - ./zones.txt:/app/zones.txt:ro
+    networks:
+      mail:
+        ipv4_address: 10.0.0.5
+
+  mail-a:
+    build: ./mailserver
+    cap_add:
+      - NET_ADMIN
+    environment:
+      DOMAIN: a.test
+      NAME_SERVER: 10.0.0.5
+      DB_PATH: /app/data/a.test.db
+      ACCOUNTS: "alice:alice-pass,bob:bob-pass"
+    ports:
+      - "2525:2525"
+    depends_on:
+      - nameserver
+    networks:
+      mail:
+        ipv4_address: 10.0.0.2
+
+  mail-b:
+    build: ./mailserver
+    cap_add:
+      - NET_ADMIN
+    environment:
+      DOMAIN: b.test
+      NAME_SERVER: 10.0.0.5
+      DB_PATH: /app/data/b.test.db
+      ACCOUNTS: "bob:bob-pass,eve:eve-pass"
+    ports:
+      - "2526:2525"
+    depends_on:
+      - nameserver
+    networks:
+      mail:
+        ipv4_address: 10.0.0.3
+
+  reference:
+    image: minimail-reference:1.0
+    environment:
+      DOMAIN: c.test
+      NAME_SERVER: 10.0.0.5
+      ACCOUNTS: "carol:carol-pass,dave:dave-pass"
+    ports:
+      - "2527:2525"
+    depends_on:
+      - nameserver
+    networks:
+      mail:
+        ipv4_address: 10.0.0.4
+
+networks:
+  mail:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
