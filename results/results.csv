@@ -1,0 +1,3 @@
+test_case,from,to,expected_code,actual_code,status,notes
+cross_domain_own,alice@a.test,bob@b.test,200,200,PASS,Verified via bob LIST on port 2526
+cross_domain_ref,alice@a.test,carol@c.test,200,200,PASS,Verified via reference logs HELLO 200 and RELAY 250
